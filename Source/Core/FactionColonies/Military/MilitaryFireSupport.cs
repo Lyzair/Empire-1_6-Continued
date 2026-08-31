@@ -123,7 +123,18 @@ public class MilitaryFireSupport : IExposable, ILoadReferenceable
 
     private bool ShouldFire => (timeRunning % 15) == 0 && timeRunning >= startupTime;
 
-    private IntVec3 SemiRandomSpawnCenter => (from x in GenRadial.RadialCellsAround(location, accuracy, true) where x.InBounds(map) select x).RandomElementByWeight(x => new SimpleCurve { new CurvePoint(0f, 1f), new CurvePoint(accuracy, 0.1f) }.Evaluate(x.DistanceTo(location)));
+    private IntVec3 SemiRandomSpawnCenter
+    {
+        get
+        {
+            List<IntVec3> candidates = (from x in GenRadial.RadialCellsAround(location, accuracy, true) where x.InBounds(map) select x).ToList();
+            if (candidates.Count == 0)
+            {
+                return location;
+            }
+            return candidates.RandomElementByWeight(x => new SimpleCurve { new CurvePoint(0f, 1f), new CurvePoint(accuracy, 0.1f) }.Evaluate(x.DistanceTo(location)));
+        }
+    }
 
     /// <summary>
     /// Launch a fire support projectile using CE's ballistic system.
