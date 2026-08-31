@@ -104,7 +104,7 @@ public class MilUnitFC : IExposable, ILoadReferenceable
                 var pColonyDef = DefDatabase<FactionDef>.GetNamed("PColony");
                 if (pColonyDef?.pawnGroupMakers?.Any(pgm => pgm.options?.Any() == true) == true)
                 {
-                    pawnKind = pColonyDef.pawnGroupMakers.RandomElement().options.RandomElement().kind;
+                    pawnKind = pColonyDef.pawnGroupMakers.Where(pgm => pgm.options?.Any() == true).RandomElement().options.RandomElement().kind;
                 }
                 else
                 {
