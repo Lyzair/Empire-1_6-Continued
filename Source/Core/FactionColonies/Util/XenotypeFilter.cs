@@ -665,11 +665,12 @@ public partial class XenotypeFilter : IExposable
             LogUtil.Warning("DiagnoseCarrierForActiveColony threw, skipping active-colony carrier diagnostic: " + e);
         }
     }
-    private void SetPawnGroupMakers()
+    private int refreshGeneration;
+
+    private void SetPawnGroupMakers(TechLevel techLevel)
     {
         BuildRaceXenoAssociations();
 
-        TechLevel techLevel = factionFc.techLevel;
         foreach (ThingDef race in races.Weights.Keys)
         {
             List<PawnKindDef> clones = PawnKindTemplateUtil.GetOrCreateClonesForRace(race, techLevel);
@@ -721,6 +722,12 @@ public partial class XenotypeFilter : IExposable
         if (faction is null || factionFc is null) return;
         LogUtil.Message("Refreshing pawn group makers");
 
+        // Resolving the tech level can run a nested refresh (RecomputeTechLevel -> FinalizeInit);
+        // that refresh rebuilt everything, so the outer call must not append to its list.
+        int generation = ++refreshGeneration;
+        TechLevel techLevel = factionFc.techLevel;
+        if (generation != refreshGeneration) return;
+
         PawnKindTemplateUtil.InvalidateCache();
 
         // Clear existing pawn group makers
@@ -743,7 +750,7 @@ public partial class XenotypeFilter : IExposable
             InitializeXenotypes();
         }
 
-        SetPawnGroupMakers();
+        SetPawnGroupMakers(techLevel);
 
         // Add pack animals for caravans
         var packPool = factionFc?.animalFilter?.AllowedPackAnimals ?? FactionCache.AllPackAnimalKinds;
